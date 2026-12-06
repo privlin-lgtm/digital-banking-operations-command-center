@@ -127,3 +127,14 @@ describe('Local secrets section', () => {
     expect(read('docs/LOCAL_SECRETS.md')).toMatch(/^# Local secrets/m);
   });
 });
+
+describe('Docs describe the current webhook secret setup', () => {
+  it('ADR-0007 and openapi.yaml no longer say the secret lives in alertmanager.yml', () => {
+    expect(read('docs/architecture/adr/0007-alertmanager-webhook-receiver.md')).not.toMatch(
+      /literal value in `alertmanager\.yml`/,
+    );
+    expect(read('apps/api/openapi.yaml')).not.toMatch(
+      /ALERTMANAGER_WEBHOOK_SECRET and alertmanager\.yml/,
+    );
+  });
+});
