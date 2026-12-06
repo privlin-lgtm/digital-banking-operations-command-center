@@ -32,7 +32,7 @@ interface AlertmanagerConfig {
 interface Compose {
   services: Record<
     string,
-    { environment?: Record<string, string>; secrets?: Array<{ source: string }> }
+    { environment?: Record<string, string>; secrets?: Array<string | { source: string }> }
   >;
   secrets?: Record<string, { environment?: string }>;
 }
@@ -67,9 +67,9 @@ describe('Alertmanager webhook secret', () => {
     expect(compose.secrets?.alertmanager_webhook_secret?.environment).toBe(
       'ALERTMANAGER_WEBHOOK_SECRET',
     );
-    expect(compose.services.alertmanager?.secrets?.map((x) => x.source)).toContain(
-      'alertmanager_webhook_secret',
-    );
+    expect(
+      compose.services.alertmanager?.secrets?.map((x) => (typeof x === 'string' ? x : x.source)),
+    ).toContain('alertmanager_webhook_secret');
     expect(compose.services.api?.environment?.ALERTMANAGER_WEBHOOK_SECRET).toMatch(
       /^\$\{ALERTMANAGER_WEBHOOK_SECRET:\?.+\}$/,
     );

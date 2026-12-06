@@ -69,6 +69,8 @@ npm run dev
 docker compose up --build
 ```
 
+Needs Docker Compose v2.23.1 or newer (the Alertmanager webhook secret is a Compose secret sourced from `.env`).
+
 Brings up Postgres, the API (migrations run as a one-shot step first — see [ADR-0008](docs/architecture/adr/0008-advisory-locks-for-scheduler-safety.md) for why that matters under multiple replicas), Redis (shared rate-limit counters), Prometheus, Alertmanager, Loki/Promtail, Grafana (both dashboards + Loki datasource provisioned), and the automated-backup sidecar.
 
 | Service      | URL                                                         |

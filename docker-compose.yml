@@ -190,8 +190,7 @@ services:
     # token arrives as a Compose secret file and alertmanager.yml reads it via
     # credentials_file.
     secrets:
-      - source: alertmanager_webhook_secret
-        mode: 0444
+      - alertmanager_webhook_secret
     volumes:
       - ./infra/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
       - alertmanager_data:/alertmanager

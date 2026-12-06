@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { createHash } from 'node:crypto';
 import { z } from 'zod';
 
 // Rejected outright, in every environment — not just production. A secret
@@ -22,7 +23,22 @@ function looksLikePlaceholderSecret(value: string): boolean {
   return KNOWN_PLACEHOLDER_NEEDLES.some((needle) => lowered.includes(needle));
 }
 
-/** A secret env var: long enough, and not a recognisable placeholder. */
+// SHA-256 of secret values that were once committed to this public repo and
+// so must never be used again, whatever their shape. Hashes only: the
+// values themselves stay out of the source.
+export const KNOWN_LEAKED_SECRET_SHA256: readonly string[] = [
+  // ALERTMANAGER_WEBHOOK_SECRET literal in infra/alertmanager/alertmanager.yml until Dec 2026.
+  '18247749ccb3404a91141dd8b918110e0ad61b018d1a1d9677e4e6e6a6ff6cbc',
+];
+
+export function isKnownLeakedSecret(
+  value: string,
+  leakedHashes: readonly string[] = KNOWN_LEAKED_SECRET_SHA256,
+): boolean {
+  return leakedHashes.includes(createHash('sha256').update(value).digest('hex'));
+}
+
+/** A secret env var: long enough, not a recognisable placeholder, and never leaked. */
 function secretField(name: string, minLength: number, howToGenerate: string) {
   return z
     .string()
@@ -31,6 +47,9 @@ function secretField(name: string, minLength: number, howToGenerate: string) {
       message:
         `${name} looks like a placeholder (e.g. the literal .env.example value), not a real secret. ` +
         howToGenerate,
+    })
+    .refine((value) => !isKnownLeakedSecret(value), {
+      message: `${name} is a value that was once committed to this repo and is burned. ${howToGenerate}`,
     });
 }
 
