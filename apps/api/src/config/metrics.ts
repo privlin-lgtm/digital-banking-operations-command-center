@@ -1,12 +1,12 @@
 import type { RequestHandler } from 'express';
-import client from 'prom-client';
+import client from '@prometheus-io/client';
 import { prisma } from './prisma.js';
 
 const register = new client.Registry();
 // Prefixed with the app's own labels, this already covers "Memory usage"
 // and "CPU usage" from the observability requirements — process_cpu_seconds_total,
 // process_resident_memory_bytes, nodejs_heap_size_used_bytes, event loop
-// lag, GC pauses, and more, all for free from prom-client's own collectors.
+// lag, GC pauses, and more, all for free from @prometheus-io/client's own collectors.
 client.collectDefaultMetrics({ register, prefix: 'bankops_' });
 
 const httpDuration = new client.Histogram({
@@ -29,7 +29,7 @@ const httpRequests = new client.Counter({
 // tracked as separate metrics — a second counter recording the same
 // events under a different name would just be redundant cardinality.
 // Latency percentiles (p50/p95/p99) come from the histogram via
-// histogram_quantile() at query time; prom-client computes buckets, not
+// histogram_quantile() at query time; @prometheus-io/client computes buckets, not
 // percentiles, which is the correct division of labor between the client
 // library and Prometheus/Grafana.
 
@@ -37,7 +37,7 @@ const OPEN_INCIDENT_STATUSES = ['OPEN', 'ACKNOWLEDGED', 'MITIGATED'] as const;
 
 /**
  * Business metrics computed at scrape time, not maintained incrementally.
- * prom-client's `collect()` hook runs only when something actually reads
+ * @prometheus-io/client's `collect()` hook runs only when something actually reads
  * `/metrics` (every 10-15s per prometheus.yml), so this is a handful of
  * cheap aggregate queries per scrape interval, not per request — the
  * right trade for a number that changes slowly compared to HTTP traffic.
@@ -155,7 +155,7 @@ new client.Gauge({
  * Remediation activity in the last 24h, by outcome. A rolling window
  * recomputed at scrape time (like every other business gauge here) rather
  * than an incrementing Counter — there's no in-process write path to hook
- * a counter into without threading prom-client through the repository
+ * a counter into without threading @prometheus-io/client through the repository
  * layer, and a 24h rollup is exactly what a "how much remediation is
  * happening" panel wants to chart over time regardless.
  */

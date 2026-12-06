@@ -60,6 +60,15 @@ npm run db:seed:history      # the full six-month history (apps/api/prisma/seed-
 npm run dev
 ```
 
+### Local database
+
+`docker compose up -d postgres` publishes Postgres on **localhost:5433**, not the usual 5432, so it never collides with a native Postgres (on Windows, the PostgreSQL service often holds 5432). Both `.env.example` files already point there. Two things must agree:
+
+- `POSTGRES_PASSWORD` in the root `.env` is the password the container is created with.
+- `DATABASE_URL` in `apps/api/.env` must use that same password and port 5433: `postgresql://bankops:<POSTGRES_PASSWORD>@localhost:5433/bankops?schema=public`.
+
+If the API stops at startup with "rejected the username or password", `DATABASE_URL` is pointing at the wrong server (usually 5432) or the password does not match. If you change `POSTGRES_PASSWORD` after the container first started, the old password is still baked into the `postgres_data` volume: either change it back, or reset the volume with `docker compose down -v` (this deletes the local database).
+
 - Web: http://localhost:3000 — sign in with the seed operator (`apps/api/.env` → `SEED_ADMIN_EMAIL`/`SEED_ADMIN_PASSWORD`)
 - API docs: http://localhost:4000/api/v1/docs
 

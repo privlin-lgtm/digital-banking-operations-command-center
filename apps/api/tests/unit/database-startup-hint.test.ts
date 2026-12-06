@@ -33,6 +33,43 @@ describe('explainDatabaseStartupError', () => {
     expect(hint).toContain('npm run db:migrate');
   });
 
+  // What $queryRaw actually throws on a lazy first connect (checked against
+  // Prisma 6.19.3): a PrismaClientInitializationError with no errorCode,
+  // so the hint has to fall back to the message text.
+  const lazyConnectError = (message: string): Error =>
+    Object.assign(new Error(`\nInvalid \`prisma.$queryRaw()\` invocation:\n\n\n${message}`), {
+      name: 'PrismaClientInitializationError',
+      errorCode: undefined,
+    });
+
+  it('recognises the lazy-connect auth failure by its message', () => {
+    const hint = explainDatabaseStartupError(
+      lazyConnectError(
+        'Authentication failed against database server, the provided database credentials for `bankops` are not valid.',
+      ),
+      url,
+    );
+    expect(hint).toMatch(/rejected the username or password/);
+  });
+
+  it('recognises the lazy-connect unreachable server by its message', () => {
+    const hint = explainDatabaseStartupError(
+      lazyConnectError("Can't reach database server at `localhost:5432`"),
+      url,
+    );
+    expect(hint).toMatch(/Nothing answered at localhost:5432/);
+  });
+
+  it('recognises the lazy-connect missing database by its message', () => {
+    const hint = explainDatabaseStartupError(
+      lazyConnectError(
+        'Database `bankops` does not exist on the database server at `localhost:5432`.',
+      ),
+      url,
+    );
+    expect(hint).toMatch(/does not exist/);
+  });
+
   it('never echoes the password from DATABASE_URL', () => {
     for (const code of ['P1000', 'P1001', 'P1003']) {
       expect(explainDatabaseStartupError(prismaInitError(code), url)).not.toContain('s3cret-pw');

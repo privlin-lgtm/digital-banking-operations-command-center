@@ -4,6 +4,7 @@ import { createApp } from './app.js';
 import { loadEnv } from './config/env.js';
 import { logger } from './config/logger.js';
 import { prisma } from './config/prisma.js';
+import { explainDatabaseStartupError } from './config/database-startup-hint.js';
 import { getContainer } from './container.js';
 import { recordSchedulerSuccess } from './config/metrics.js';
 import { resolveSystemActor } from './modules/incidents/system-actor.js';
@@ -175,6 +176,12 @@ async function main(): Promise<void> {
 }
 
 main().catch((error: unknown) => {
-  logger.error({ err: error }, 'Fatal error during startup');
+  // One log call, hint in the message: process.exit() right after can cut
+  // off a second line still queued in the pino-pretty transport.
+  const hint = explainDatabaseStartupError(error, process.env.DATABASE_URL ?? '');
+  logger.error(
+    { err: error },
+    hint ? `Fatal error during startup: ${hint}` : 'Fatal error during startup',
+  );
   process.exit(1);
 });
