@@ -78,6 +78,9 @@ services:
       # now also refuses to boot with NODE_ENV=production and this false.
       COOKIE_SECURE: 'true'
       RATE_LIMIT_REDIS_URL: redis://redis:6379
+      # Same root-.env value Alertmanager authenticates with (see the
+      # alertmanager_webhook_secret secret below), so the two can't drift.
+      ALERTMANAGER_WEBHOOK_SECRET: ${ALERTMANAGER_WEBHOOK_SECRET:?Set ALERTMANAGER_WEBHOOK_SECRET in .env - see .env.example.}
     ports:
       - '${API_PORT:-4000}:4000'
     depends_on:
@@ -180,20 +183,15 @@ services:
     image: prom/alertmanager:v0.27.0
     container_name: bankops-alertmanager
     restart: unless-stopped
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+      - --storage.path=/alertmanager
     # Alertmanager can't expand env vars in its config, so the webhook bearer
-    # token is written to a file (outside the data volume, owner-only) at
-    # start and read via credentials_file in alertmanager.yml.
-    environment:
-      ALERTMANAGER_WEBHOOK_SECRET: ${ALERTMANAGER_WEBHOOK_SECRET:?Set ALERTMANAGER_WEBHOOK_SECRET in .env - see .env.example. It must match apps/api/.env.}
-    entrypoint:
-      - /bin/sh
-      - -c
-      - >-
-        umask 077 && mkdir -p /tmp/alertmanager &&
-        printf '%s' "$$ALERTMANAGER_WEBHOOK_SECRET" > /tmp/alertmanager/webhook-secret &&
-        exec /bin/alertmanager
-        --config.file=/etc/alertmanager/alertmanager.yml
-        --storage.path=/alertmanager
+    # token arrives as a Compose secret file and alertmanager.yml reads it via
+    # credentials_file.
+    secrets:
+      - source: alertmanager_webhook_secret
+        mode: 0444
     volumes:
       - ./infra/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
       - alertmanager_data:/alertmanager
@@ -254,6 +252,10 @@ services:
       - loki
     networks:
       - bankops
+
+secrets:
+  alertmanager_webhook_secret:
+    environment: ALERTMANAGER_WEBHOOK_SECRET
 
 volumes:
   postgres_data:

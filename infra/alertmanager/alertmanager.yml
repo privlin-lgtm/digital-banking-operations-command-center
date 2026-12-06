@@ -8,9 +8,9 @@
 #
 # The webhook's shared secret is never committed. Alertmanager's config
 # format has no environment-variable expansion, so the bearer token is read
-# from credentials_file instead. docker-compose.yml writes that file at
-# container start from ALERTMANAGER_WEBHOOK_SECRET (set it in the root .env,
-# see .env.example), which must match apps/api's ALERTMANAGER_WEBHOOK_SECRET.
+# from credentials_file instead. docker-compose.yml mounts that file as a
+# Compose secret built from ALERTMANAGER_WEBHOOK_SECRET in the root .env (see
+# .env.example), and passes the same value to the api container.
 # A real deployment injects both from the same secrets manager (see the
 # audit's "no secrets manager" finding).
 
@@ -38,4 +38,4 @@ receivers:
         http_config:
           authorization:
             type: Bearer
-            credentials_file: /tmp/alertmanager/webhook-secret
+            credentials_file: /run/secrets/alertmanager_webhook_secret

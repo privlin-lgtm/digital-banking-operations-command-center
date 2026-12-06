@@ -47,7 +47,7 @@ Generate a real `JWT_SECRET` and `ALERTMANAGER_WEBHOOK_SECRET` before doing anyt
 
 ```bash
 openssl rand -hex 32   # -> JWT_SECRET
-openssl rand -hex 24   # -> ALERTMANAGER_WEBHOOK_SECRET (same value in .env and apps/api/.env)
+openssl rand -hex 24   # -> ALERTMANAGER_WEBHOOK_SECRET (in .env for docker compose; apps/api/.env for npm run dev)
 ```
 
 ```bash

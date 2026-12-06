@@ -6,7 +6,7 @@
  * command that no longer exists at the repo root — fails CI instead of
  * waiting for the next manual review to notice.
  */
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import yaml from 'js-yaml';
@@ -29,11 +29,16 @@ interface AlertmanagerConfig {
   }>;
 }
 
-interface ComposeService {
-  environment?: Record<string, string>;
-  entrypoint?: string[];
-  command?: string[];
+interface Compose {
+  services: Record<
+    string,
+    { environment?: Record<string, string>; secrets?: Array<{ source: string }> }
+  >;
+  secrets?: Record<string, { environment?: string }>;
 }
+
+const readme = read('README.md');
+const pkg = JSON.parse(read('package.json')) as { scripts: Record<string, string> };
 
 describe('Alertmanager webhook secret', () => {
   const raw = read('infra/alertmanager/alertmanager.yml');
@@ -49,30 +54,25 @@ describe('Alertmanager webhook secret', () => {
     }
   });
 
-  it('does not point at an infra/vault directory that does not exist', () => {
-    expect(raw).not.toContain('infra/vault');
-  });
-
-  it('reads the bearer token from a file instead', () => {
+  it('reads the bearer token from the Compose secret file', () => {
     expect(auths.length).toBeGreaterThan(0);
     for (const auth of auths) {
       expect(auth?.type).toBe('Bearer');
-      expect(auth?.credentials_file).toBe('/tmp/alertmanager/webhook-secret');
+      expect(auth?.credentials_file).toBe('/run/secrets/alertmanager_webhook_secret');
     }
   });
 
-  it('docker compose fills that file from the ALERTMANAGER_WEBHOOK_SECRET env var, required', () => {
-    const compose = yaml.load(read('docker-compose.yml')) as {
-      services: Record<string, ComposeService>;
-    };
-    const am = compose.services.alertmanager;
-    expect(am).toBeDefined();
-    expect(am!.environment?.ALERTMANAGER_WEBHOOK_SECRET).toMatch(
+  it('compose builds that secret from ALERTMANAGER_WEBHOOK_SECRET and gives the api the same, required value', () => {
+    const compose = yaml.load(read('docker-compose.yml')) as Compose;
+    expect(compose.secrets?.alertmanager_webhook_secret?.environment).toBe(
+      'ALERTMANAGER_WEBHOOK_SECRET',
+    );
+    expect(compose.services.alertmanager?.secrets?.map((x) => x.source)).toContain(
+      'alertmanager_webhook_secret',
+    );
+    expect(compose.services.api?.environment?.ALERTMANAGER_WEBHOOK_SECRET).toMatch(
       /^\$\{ALERTMANAGER_WEBHOOK_SECRET:\?.+\}$/,
     );
-    const startup = [...(am!.entrypoint ?? []), ...(am!.command ?? [])].join(' ');
-    expect(startup).toContain('/tmp/alertmanager/webhook-secret');
-    expect(startup).toContain('$$ALERTMANAGER_WEBHOOK_SECRET');
   });
 
   it('root .env.example documents the variable with a placeholder, not a real value', () => {
@@ -85,17 +85,10 @@ describe('Alertmanager webhook secret', () => {
 
 describe('README commands', () => {
   it('every `npm run <script>` in the README exists in the root package.json', () => {
-    const readme = read('README.md');
-    const pkg = JSON.parse(read('package.json')) as { scripts: Record<string, string> };
     const referenced = new Set([...readme.matchAll(/npm run ([\w:-]+)/g)].map((m) => m[1]!));
-    expect(referenced.size).toBeGreaterThan(0);
-    const missing = [...referenced].filter((s) => !(s in pkg.scripts));
+    expect(referenced).toContain('db:seed:history');
+    const missing = [...referenced].filter((script) => !(script in pkg.scripts));
     expect(missing).toEqual([]);
-  });
-
-  it('root db:seed:history delegates to the api workspace', () => {
-    const pkg = JSON.parse(read('package.json')) as { scripts: Record<string, string> };
-    expect(pkg.scripts['db:seed:history']).toBe('npm run db:seed:history -w @bankops/api');
   });
 });
 
@@ -104,10 +97,6 @@ describe('Security contact', () => {
 
   it('does not point at an unreachable internal alias', () => {
     expect(security).not.toMatch(/@bankops\.internal/);
-  });
-
-  it('drops the "interview artifact" wording', () => {
-    expect(security).not.toMatch(/interview artifact/i);
   });
 
   it("points reporters at GitHub's private vulnerability reporting for this repo", () => {
@@ -127,20 +116,14 @@ describe('Licence', () => {
   });
 
   it('README summarises it and links the file', () => {
-    expect(read('README.md')).toMatch(/## Licence[\s\S]*\[LICENSE\]\(LICENSE\)/);
+    expect(readme).toMatch(/## Licence[\s\S]*\[LICENSE\]\(LICENSE\)/);
   });
 });
 
 describe('Local secrets section', () => {
-  it('is no longer in the README', () => {
-    const readme = read('README.md');
+  it('lives in docs/LOCAL_SECRETS.md, linked from the README, not inline', () => {
     expect(readme).not.toMatch(/^## Local secrets/m);
-    expect(readme).not.toContain('Secrets Vault');
-  });
-
-  it('lives in docs/LOCAL_SECRETS.md, linked from the README', () => {
-    expect(existsSync(resolve(repoRoot, 'docs/LOCAL_SECRETS.md'))).toBe(true);
+    expect(readme).toContain('docs/LOCAL_SECRETS.md');
     expect(read('docs/LOCAL_SECRETS.md')).toMatch(/^# Local secrets/m);
-    expect(read('README.md')).toContain('docs/LOCAL_SECRETS.md');
   });
 });

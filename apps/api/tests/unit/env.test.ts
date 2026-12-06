@@ -1,12 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { parseEnv } from '../../src/config/env.js';
 
-const valid = {
-  DATABASE_URL: 'postgresql://bankops:bankops@localhost:5432/bankops?schema=public',
-  FRONTEND_ORIGIN: 'http://localhost:3000',
-  JWT_SECRET: 'a'.repeat(64),
-  ALERTMANAGER_WEBHOOK_SECRET: 'b'.repeat(48),
-};
+// tests/setup-env.ts fills in a minimal valid environment on process.env.
+const valid = { ...process.env, ALERTMANAGER_WEBHOOK_SECRET: 'b'.repeat(48) };
 
 describe('parseEnv', () => {
   it('accepts real-looking secrets', () => {
