@@ -49,6 +49,10 @@ describe('Alertmanager webhook secret', () => {
     }
   });
 
+  it('does not point at an infra/vault directory that does not exist', () => {
+    expect(raw).not.toContain('infra/vault');
+  });
+
   it('reads the bearer token from a file instead', () => {
     expect(auths.length).toBeGreaterThan(0);
     for (const auth of auths) {
@@ -100,6 +104,10 @@ describe('Security contact', () => {
 
   it('does not point at an unreachable internal alias', () => {
     expect(security).not.toMatch(/@bankops\.internal/);
+  });
+
+  it('drops the "interview artifact" wording', () => {
+    expect(security).not.toMatch(/interview artifact/i);
   });
 
   it("points reporters at GitHub's private vulnerability reporting for this repo", () => {
