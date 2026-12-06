@@ -28,6 +28,7 @@
     "db:migrate": "npm run db:migrate -w @bankops/api",
     "db:migrate:dev": "npm run db:migrate:dev -w @bankops/api",
     "db:seed": "npm run db:seed -w @bankops/api",
+    "db:seed:history": "npm run db:seed:history -w @bankops/api",
     "db:studio": "npm run db:studio -w @bankops/api",
     "docker:up": "docker compose up --build",
     "docker:up:detach": "docker compose up --build -d",

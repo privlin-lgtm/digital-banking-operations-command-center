@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from 'node:crypto';
 import { Router, type RequestHandler } from 'express';
 import { loadEnv } from '../../config/env.js';
 import { logger } from '../../config/logger.js';
@@ -23,15 +24,20 @@ interface AlertmanagerWebhookPayload {
  * concept for it), so this isn't behind the normal JWT `authenticate`
  * middleware — it's behind a bearer shared secret instead, configured on
  * both sides (this env var, and alertmanager.yml's http_config.authorization).
- * Constant-time comparison isn't worth it here: unlike a login password
- * this secret isn't guessable-by-similarity in a way timing meaningfully
- * narrows, and it's rotated by redeploying both sides together.
+ * The header is compared in constant time: both sides are hashed to
+ * equal-length SHA-256 digests first, so neither the content nor the
+ * length of the secret leaks through response timing.
  */
+function bearerMatches(header: string | undefined, secret: string): boolean {
+  const digest = (value: string): Buffer => createHash('sha256').update(value).digest();
+  return timingSafeEqual(digest(header ?? ''), digest(`Bearer ${secret}`));
+}
+
 function requireWebhookSecret(): RequestHandler {
   return (req, res, next) => {
     const env = loadEnv();
     const header = req.header('authorization');
-    if (header !== `Bearer ${env.ALERTMANAGER_WEBHOOK_SECRET}`) {
+    if (!bearerMatches(header, env.ALERTMANAGER_WEBHOOK_SECRET)) {
       res
         .status(401)
         .json({ error: { code: 'UNAUTHORIZED', message: 'Invalid webhook credentials' } });

@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { createHash } from 'node:crypto';
 import { z } from 'zod';
 
 // Rejected outright, in every environment — not just production. A secret
@@ -9,7 +10,6 @@ import { z } from 'zod';
 // audit's P0 finding). Failing closed everywhere costs a fresh clone one
 // `openssl rand -hex 32` and buys real protection.
 const KNOWN_PLACEHOLDER_NEEDLES = [
-  'replace-with-a-64-char-random-string',
   'replace',
   'changeme',
   'change-me',
@@ -23,6 +23,36 @@ function looksLikePlaceholderSecret(value: string): boolean {
   return KNOWN_PLACEHOLDER_NEEDLES.some((needle) => lowered.includes(needle));
 }
 
+// SHA-256 of secret values that were once committed to this public repo and
+// so must never be used again, whatever their shape. Hashes only: the
+// values themselves stay out of the source.
+export const KNOWN_LEAKED_SECRET_SHA256: readonly string[] = [
+  // ALERTMANAGER_WEBHOOK_SECRET literal in infra/alertmanager/alertmanager.yml until Dec 2026.
+  '18247749ccb3404a91141dd8b918110e0ad61b018d1a1d9677e4e6e6a6ff6cbc',
+];
+
+export function isKnownLeakedSecret(
+  value: string,
+  leakedHashes: readonly string[] = KNOWN_LEAKED_SECRET_SHA256,
+): boolean {
+  return leakedHashes.includes(createHash('sha256').update(value).digest('hex'));
+}
+
+/** A secret env var: long enough, not a recognisable placeholder, and never leaked. */
+function secretField(name: string, minLength: number, howToGenerate: string) {
+  return z
+    .string()
+    .min(minLength)
+    .refine((value) => !looksLikePlaceholderSecret(value), {
+      message:
+        `${name} looks like a placeholder (e.g. the literal .env.example value), not a real secret. ` +
+        howToGenerate,
+    })
+    .refine((value) => !isKnownLeakedSecret(value), {
+      message: `${name} is a value that was once committed to this repo and is burned. ${howToGenerate}`,
+    });
+}
+
 const envSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
@@ -31,20 +61,21 @@ const envSchema = z
     API_PORT: z.coerce.number().int().min(1).max(65535).default(4000),
     DATABASE_URL: z.string().min(1),
     FRONTEND_ORIGIN: z.url(),
-    JWT_SECRET: z
-      .string()
-      .min(32)
-      .refine((value) => !looksLikePlaceholderSecret(value), {
-        message:
-          'JWT_SECRET looks like a placeholder (e.g. the literal .env.example value), not a real secret. ' +
-          'Generate one with `openssl rand -hex 32` and set it before starting the server.',
-      }),
+    JWT_SECRET: secretField(
+      'JWT_SECRET',
+      32,
+      'Generate one with `openssl rand -hex 32` and set it before starting the server.',
+    ),
     JWT_EXPIRES_IN: z.string().default('15m'),
     COOKIE_SECURE: z
       .string()
       .default('false')
       .transform((value) => value === 'true'),
-    ALERTMANAGER_WEBHOOK_SECRET: z.string().min(16),
+    ALERTMANAGER_WEBHOOK_SECRET: secretField(
+      'ALERTMANAGER_WEBHOOK_SECRET',
+      16,
+      'Generate one with `openssl rand -hex 24` and set it in .env (docker compose) or apps/api/.env (npm run dev).',
+    ),
     // Unset = in-memory rate-limit counters, fine for a single instance and
     // for local dev. Every replica behind a load balancer counts
     // independently against an in-memory store, which silently multiplies
@@ -86,17 +117,21 @@ export type Env = z.infer<typeof envSchema>;
 
 let cached: Env | undefined;
 
+/** Validates an environment object without touching the process-wide cache. */
+export function parseEnv(source: Record<string, string | undefined>): Env {
+  const parsed = envSchema.safeParse(source);
+  if (!parsed.success) {
+    const issues = parsed.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`);
+    throw new Error(`Invalid environment configuration:\n${issues.join('\n')}`);
+  }
+  return parsed.data;
+}
+
 export function loadEnv(): Env {
   if (cached) {
     return cached;
   }
 
-  const parsed = envSchema.safeParse(process.env);
-  if (!parsed.success) {
-    const issues = parsed.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`);
-    throw new Error(`Invalid environment configuration:\n${issues.join('\n')}`);
-  }
-
-  cached = parsed.data;
+  cached = parseEnv(process.env);
   return cached;
 }

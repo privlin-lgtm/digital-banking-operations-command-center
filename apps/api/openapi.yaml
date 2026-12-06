@@ -75,7 +75,7 @@ components:
     webhookSecret:
       type: http
       scheme: bearer
-      description: Shared secret configured identically in ALERTMANAGER_WEBHOOK_SECRET and alertmanager.yml — see ADR-0007.
+      description: Shared secret from ALERTMANAGER_WEBHOOK_SECRET, which Alertmanager reads as a Compose secret file — see ADR-0007.
   parameters:
     id:
       name: id
