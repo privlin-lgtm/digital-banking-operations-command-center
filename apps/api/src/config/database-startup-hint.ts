@@ -1,15 +1,4 @@
 /**
- * Turns the Prisma connection errors a developer actually hits on first
- * run into one actionable sentence, logged next to the raw error at
- * startup. The raw Prisma message ("Authentication failed against database
- * server ...") says what failed but not why, and the usual why on this
- * project is a native Postgres holding 5432 while the Docker Compose one
- * listens on 5433 (see docker-compose.yml and the README quickstart).
- *
- * Never echoes the password: only host, port and database name are read
- * from DATABASE_URL.
- */
-/**
  * Prisma sets `errorCode` when the client connects eagerly, but the first
  * `$queryRaw` on a lazily connecting client throws a
  * PrismaClientInitializationError without one (seen on Prisma 6.19.3), so
@@ -27,6 +16,17 @@ function prismaConnectionErrorCode(error: unknown): string | undefined {
   return MESSAGE_CODES.find(([pattern]) => pattern.test(error.message))?.[1];
 }
 
+/**
+ * Turns the Prisma connection errors a developer actually hits on first
+ * run into one actionable sentence, logged next to the raw error at
+ * startup. The raw Prisma message ("Authentication failed against database
+ * server ...") says what failed but not why, and the usual why on this
+ * project is a native Postgres holding 5432 while the Docker Compose one
+ * listens on 5433 (see docker-compose.yml and the README quickstart).
+ *
+ * Never echoes the password: only host, port and database name are read
+ * from DATABASE_URL.
+ */
 export function explainDatabaseStartupError(
   error: unknown,
   databaseUrl: string,
