@@ -47,7 +47,7 @@ Generate a real `JWT_SECRET` and `ALERTMANAGER_WEBHOOK_SECRET` before doing anyt
 
 ```bash
 openssl rand -hex 32   # -> JWT_SECRET
-openssl rand -hex 24   # -> ALERTMANAGER_WEBHOOK_SECRET (must match infra/alertmanager/alertmanager.yml)
+openssl rand -hex 24   # -> ALERTMANAGER_WEBHOOK_SECRET (same value in .env and apps/api/.env)
 ```
 
 ```bash
@@ -102,23 +102,10 @@ Not hidden, tracked:
 - No real secrets manager (Vault or a cloud equivalent) — secrets are environment variables today.
 - No MFA on COMMANDER/ADMIN accounts.
 - `/api/v1/metrics` and `/api/v1/docs` are unauthenticated (see `docs/SECURITY_AND_READINESS_REVIEW.md`).
+- Logout clears the session cookie but does not revoke the JWT, which stays valid until it expires (`JWT_EXPIRES_IN`, 15 minutes by default).
 
-See `CONTRIBUTING.md` before opening a PR, and `SECURITY.md` to report a vulnerability.
+See `CONTRIBUTING.md` before opening a PR, and `SECURITY.md` to report a vulnerability. Gitignored local files this project needs (`.env` files) and where to get them: [`docs/LOCAL_SECRETS.md`](docs/LOCAL_SECRETS.md).
 
-<!-- yanshuf-secrets -->
+## Licence
 
-## Local secrets
-
-These files are gitignored and exist in no clone. Fetch them before running this project:
-
-- `.env`
-- `apps\api\.env`
-
-**Where:** `G:\My Drive\Secrets Vault (ENCRYPTED)\` - take the most recent
-`yanshuf-secrets-YYYY-MM-DD.7z`. AES-256 with encrypted headers; the password is in
-my password manager. There is no recovery path without it.
-
-A second copy lives at `C:\Users\privlin\secrets-backup\` on the primary machine.
-
-Extract over the repo root preserving paths. `_RESTORE-README.txt` inside the archive
-lists every file it holds with SHA256s, so you can confirm what you restored.
+All rights reserved, with one exception: you may read, clone, build and run this code to evaluate the work, in a non-production environment with test data only. Provided as is, without warranty. See [LICENSE](LICENSE) for the exact terms.

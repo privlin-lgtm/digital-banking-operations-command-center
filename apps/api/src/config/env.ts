@@ -44,7 +44,14 @@ const envSchema = z
       .string()
       .default('false')
       .transform((value) => value === 'true'),
-    ALERTMANAGER_WEBHOOK_SECRET: z.string().min(16),
+    ALERTMANAGER_WEBHOOK_SECRET: z
+      .string()
+      .min(16)
+      .refine((value) => !looksLikePlaceholderSecret(value), {
+        message:
+          'ALERTMANAGER_WEBHOOK_SECRET looks like a placeholder (e.g. the literal .env.example value), not a real secret. ' +
+          'Generate one with `openssl rand -hex 24` and set the same value in .env (for Alertmanager) and apps/api/.env.',
+      }),
     // Unset = in-memory rate-limit counters, fine for a single instance and
     // for local dev. Every replica behind a load balancer counts
     // independently against an in-memory store, which silently multiplies
@@ -86,17 +93,21 @@ export type Env = z.infer<typeof envSchema>;
 
 let cached: Env | undefined;
 
+/** Validates an environment object without touching the process-wide cache. */
+export function parseEnv(source: NodeJS.ProcessEnv | Record<string, string | undefined>): Env {
+  const parsed = envSchema.safeParse(source);
+  if (!parsed.success) {
+    const issues = parsed.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`);
+    throw new Error(`Invalid environment configuration:\n${issues.join('\n')}`);
+  }
+  return parsed.data;
+}
+
 export function loadEnv(): Env {
   if (cached) {
     return cached;
   }
 
-  const parsed = envSchema.safeParse(process.env);
-  if (!parsed.success) {
-    const issues = parsed.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`);
-    throw new Error(`Invalid environment configuration:\n${issues.join('\n')}`);
-  }
-
-  cached = parsed.data;
+  cached = parseEnv(process.env);
   return cached;
 }

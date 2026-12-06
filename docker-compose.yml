@@ -180,9 +180,20 @@ services:
     image: prom/alertmanager:v0.27.0
     container_name: bankops-alertmanager
     restart: unless-stopped
-    command:
-      - --config.file=/etc/alertmanager/alertmanager.yml
-      - --storage.path=/alertmanager
+    # Alertmanager can't expand env vars in its config, so the webhook bearer
+    # token is written to a file (outside the data volume, owner-only) at
+    # start and read via credentials_file in alertmanager.yml.
+    environment:
+      ALERTMANAGER_WEBHOOK_SECRET: ${ALERTMANAGER_WEBHOOK_SECRET:?Set ALERTMANAGER_WEBHOOK_SECRET in .env - see .env.example. It must match apps/api/.env.}
+    entrypoint:
+      - /bin/sh
+      - -c
+      - >-
+        umask 077 && mkdir -p /tmp/alertmanager &&
+        printf '%s' "$$ALERTMANAGER_WEBHOOK_SECRET" > /tmp/alertmanager/webhook-secret &&
+        exec /bin/alertmanager
+        --config.file=/etc/alertmanager/alertmanager.yml
+        --storage.path=/alertmanager
     volumes:
       - ./infra/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
       - alertmanager_data:/alertmanager

@@ -6,11 +6,13 @@
 # credentials for. Swapping in a real slack_configs/pagerduty_configs
 # receiver later is a config change here, not a code change anywhere else.
 #
-# The webhook's shared secret is a literal value here rather than templated
-# from an env var: Alertmanager's config format has no environment-variable
-# expansion. Keep this in sync with apps/api's ALERTMANAGER_WEBHOOK_SECRET.
+# The webhook's shared secret is never committed. Alertmanager's config
+# format has no environment-variable expansion, so the bearer token is read
+# from credentials_file instead. docker-compose.yml writes that file at
+# container start from ALERTMANAGER_WEBHOOK_SECRET (set it in the root .env,
+# see .env.example), which must match apps/api's ALERTMANAGER_WEBHOOK_SECRET.
 # A real deployment injects both from the same secrets manager (see the
-# audit's "no secrets manager" finding and infra/vault).
+# audit's "no secrets manager" finding).
 
 global:
   resolve_timeout: 5m
@@ -36,4 +38,4 @@ receivers:
         http_config:
           authorization:
             type: Bearer
-            credentials: '5f59ba9ee88d03b8ce1559404cd27dccbc492eac723110ec'
+            credentials_file: /tmp/alertmanager/webhook-secret
