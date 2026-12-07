@@ -138,3 +138,75 @@ describe('Docs describe the current webhook secret setup', () => {
     );
   });
 });
+
+describe('Clean install (6 Dec 2026 install-warnings cleanup)', () => {
+  const rootPkg = JSON.parse(read('package.json')) as {
+    allowScripts?: Record<string, boolean>;
+  };
+  const apiPkg = JSON.parse(read('apps/api/package.json')) as {
+    prisma?: unknown;
+    dependencies: Record<string, string>;
+  };
+
+  it('uses prisma.config.ts, not the deprecated package.json#prisma block', () => {
+    expect(apiPkg.prisma).toBeUndefined();
+    const config = read('apps/api/prisma.config.ts');
+    expect(config).toMatch(/seed:\s*'tsx prisma\/seed\.ts'/);
+    // Prisma stops auto-loading .env once a config file exists.
+    expect(config).toMatch(/^import 'dotenv\/config';/m);
+  });
+
+  it('depends on @prometheus-io/client, not the deprecated prom-client', () => {
+    expect(apiPkg.dependencies['prom-client']).toBeUndefined();
+    expect(apiPkg.dependencies['@prometheus-io/client']).toBeDefined();
+  });
+
+  it('has an npm allowScripts policy for every dependency with an install script', () => {
+    expect(rootPkg.allowScripts).toEqual({
+      '@prisma/client': true,
+      '@prisma/engines': true,
+      prisma: true,
+      esbuild: true,
+      'unrs-resolver': true,
+      // Usage telemetry only (via swagger-ui-dist); nothing needs it to run.
+      '@scarf/scarf': false,
+    });
+  });
+});
+
+describe('Local database defaults point at the Docker Compose Postgres', () => {
+  const dbUrl = (file: string): URL => {
+    const line = read(file)
+      .split('\n')
+      .find((l) => l.startsWith('DATABASE_URL='));
+    expect(line, `${file} has DATABASE_URL`).toBeDefined();
+    return new URL(line!.slice('DATABASE_URL='.length));
+  };
+
+  it('compose publishes Postgres on host port 5433 by default', () => {
+    expect(read('docker-compose.yml')).toContain("'${POSTGRES_PORT:-5433}:5432'");
+  });
+
+  it('root .env.example uses 5433 and a DATABASE_URL that matches its POSTGRES_PASSWORD', () => {
+    const env = read('.env.example');
+    expect(env).toMatch(/^POSTGRES_PORT=5433$/m);
+    const password = /^POSTGRES_PASSWORD=(.*)$/m.exec(env)?.[1];
+    const url = dbUrl('.env.example');
+    expect(url.port).toBe('5433');
+    expect(url.password).toBe(password);
+  });
+
+  it('apps/api/.env.example uses 5433 and the root example password', () => {
+    const rootPassword = /^POSTGRES_PASSWORD=(.*)$/m.exec(read('.env.example'))?.[1];
+    const url = dbUrl('apps/api/.env.example');
+    expect(url.port).toBe('5433');
+    expect(url.password).toBe(rootPassword);
+  });
+
+  it('README quickstart explains the 5433 port and a native Postgres on 5432', () => {
+    const quickstart = readme.slice(readme.indexOf('## Quickstart'), readme.indexOf('## Everyday'));
+    expect(quickstart).toContain('5433');
+    expect(quickstart).toMatch(/5432/);
+    expect(quickstart).toContain('POSTGRES_PASSWORD');
+  });
+});
