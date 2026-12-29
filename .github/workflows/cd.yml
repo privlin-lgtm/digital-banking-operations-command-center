@@ -6,16 +6,16 @@ name: CD
 # from a given commit — deployment was an undocumented manual act.
 #
 # This publishes a git-sha-tagged image to GitHub Container Registry on
-# every push to main/master, after CI's own checks pass. It deliberately
-# stops there: there is no real deploy target for this project (no cloud
-# account, no cluster), so "deploy" here means "produce a traceable,
-# pullable artifact," not "roll it out somewhere." Rollback in this model
-# is `docker pull ghcr.io/<repo>:<previous-sha>` — a real capability, just
-# not an automated one, because there's nowhere real to automate it onto.
+# every push to main/master, after CI's own checks pass. CI finishing is the
+# only trigger: a `push` trigger here would start alongside CI and publish
+# before the tests had run. It deliberately stops at publishing: there is no
+# real deploy target for this project (no cloud account, no cluster), so
+# "deploy" here means "produce a traceable, pullable artifact," not "roll it
+# out somewhere." Rollback in this model is
+# `docker pull ghcr.io/<repo>:<previous-sha>` — a real capability, just not an
+# automated one, because there's nowhere real to automate it onto.
 
 on:
-  push:
-    branches: [main, master]
   workflow_run:
     workflows: ['CI']
     types: [completed]
@@ -29,16 +29,38 @@ jobs:
   build-and-push:
     name: Build and push image
     runs-on: ubuntu-latest
-    # Only proceed if this run was triggered by CI succeeding, or (for the
-    # workflow_run trigger specifically) if CI's conclusion was success.
-    if: github.event_name == 'push' || github.event.workflow_run.conclusion == 'success'
+    # CI must have succeeded, and on a push: CI also runs on pull requests, and
+    # one from a fork whose branch is named `master` passes the filter above.
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
     permissions:
       contents: read
       packages: write
     timeout-minutes: 20
 
     steps:
+      # The commit CI tested. On this trigger the default checkout and SHA are
+      # whatever is newest on the default branch, which CI may not have passed.
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      # Re-running CI on an old commit publishes that commit again, so `latest`
+      # moves only if the commit is still the newest on its branch.
+      - name: Choose image tags
+        id: tags
+        env:
+          IMAGE: ghcr.io/${{ github.repository }}/api
+          TESTED_SHA: ${{ github.event.workflow_run.head_sha }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          {
+            echo 'list<<EOF'
+            echo "$IMAGE:$TESTED_SHA"
+            if [ "$(git ls-remote origin "refs/heads/$BRANCH" | cut -f1)" = "$TESTED_SHA" ]; then
+              echo "$IMAGE:latest"
+            fi
+            echo 'EOF'
+          } >> "$GITHUB_OUTPUT"
 
       - name: Log in to GitHub Container Registry
         uses: docker/login-action@v4
@@ -56,15 +78,13 @@ jobs:
           context: .
           file: apps/api/Dockerfile
           push: true
-          tags: |
-            ghcr.io/${{ github.repository }}/api:${{ github.sha }}
-            ghcr.io/${{ github.repository }}/api:latest
+          tags: ${{ steps.tags.outputs.list }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
       - name: Summary
         run: |
           echo "### Image published" >> "$GITHUB_STEP_SUMMARY"
-          echo "\`ghcr.io/${{ github.repository }}/api:${{ github.sha }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "\`ghcr.io/${{ github.repository }}/api:${{ github.event.workflow_run.head_sha }}\`" >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
           echo "Rollback = redeploy an earlier tag from this registry — there is no automated rollout target for this project, so this is the traceable artifact, not a live deployment." >> "$GITHUB_STEP_SUMMARY"

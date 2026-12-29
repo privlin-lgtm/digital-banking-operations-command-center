@@ -26,6 +26,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/). Backfilled from 
 
 ### Fixed
 
+- The CD workflow published the API image on every push without waiting for CI, so a failing commit could replace `latest`. It now runs only after CI passes on a push, and builds and tags the commit CI tested; `latest` moves only if that commit is still the newest on its branch.
 - A Prometheus label collision (`service`/`job` colliding with the scrape config's own static labels) that silently hid every per-service metric behind one flat `bankops-api` line — found twice, on two different metrics, only by actually reading Grafana's rendered legend.
 - The Fleet Operations dashboard's `$service` "All" filter, which never matched the literal string it was compared against and silently returned no data for every filtered panel.
 - `AlertRule` gains an opt-in `autoRemediateAction`: a brand-new SEV1 firing now actually invokes the Remediation Engine automatically, closing the gap where "automated remediation" was only reachable via a human calling the API directly.
