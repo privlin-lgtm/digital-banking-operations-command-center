@@ -20,6 +20,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/). Backfilled from 
 
 ### Changed
 
+- `AGENTS.md` (imported by `CLAUDE.md`) gives coding agents the checks, the migration trap and the commands that delete data.
 - Test tooling on vitest 5 (with vite 8, `@vitejs/plugin-react` 6, jsdom 30), which clears the two critical tinypool advisories that were failing CI's `npm audit` gate.
 - Web styling on Tailwind CSS 4 (CSS-first `@theme` in `globals.css`, `@tailwindcss/postcss`; `tailwind.config.ts` and autoprefixer removed). Rendered pages are pixel-identical to the v3 build.
 
@@ -30,6 +31,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/). Backfilled from 
 - `AlertRule` gains an opt-in `autoRemediateAction`: a brand-new SEV1 firing now actually invokes the Remediation Engine automatically, closing the gap where "automated remediation" was only reachable via a human calling the API directly.
 - The failure-simulator's scheduled tick now takes a Postgres advisory lock (ADR-0008) — the one scheduled job that wasn't already safe under multiple replicas.
 - Migrations now run as a one-shot Compose service gated on `service_completed_successfully`, not inline in every API replica's own entrypoint.
+- `db:seed:history` and `db:reset` deleted data in whatever database `DATABASE_URL` named. Both now refuse one that is not on this machine, and `db:reset` asks before wiping.
 - JWT secret and cookie-security fail-closed validation (ADR-0002).
 
 ## Milestones (commit history, chronological)

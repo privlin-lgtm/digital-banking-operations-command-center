@@ -101,7 +101,7 @@ node scripts/check-dashboards.mjs
 | ------------------------------------- | ----------------------------------------------------------------------------------------- |
 | `npm run dev`                         | API + web in parallel                                                                     |
 | `npm run lint` / `typecheck` / `test` | Same three gates CI runs                                                                  |
-| `npm run db:seed:history`             | Regenerate the six-month simulated fleet history                                          |
+| `npm run db:seed:history`             | Delete and regenerate the six-month simulated fleet history (local databases only)        |
 | `node scripts/check-dashboards.mjs`   | Fail loudly if any Grafana panel is silently returning no data                            |
 | `npm run docker:dev`                  | Full stack with hot-reload bind mounts                                                    |
 | `npm run capture:screenshots`         | Regenerate `docs/screenshots/` and `docs/walkthrough.mp4` against a running, seeded stack |
