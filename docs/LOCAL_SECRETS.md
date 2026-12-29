@@ -2,16 +2,14 @@
 
 # Local secrets
 
-These files are gitignored and exist in no clone. Fetch them before running this project:
+These files are gitignored and exist in no clone. Restore them before running this project:
 
 - `.env`
 - `apps\api\.env`
 
-**Where:** `G:\My Drive\Secrets Vault (ENCRYPTED)\` - take the most recent
-`yanshuf-secrets-YYYY-MM-DD.7z`. AES-256 with encrypted headers; the password is in
-my password manager. There is no recovery path without it.
+They are kept in an encrypted archive. Where it is stored is left out of this public repo.
 
-A second copy lives at `C:\Users\privlin\secrets-backup\` on the primary machine.
-
-Extract over the repo root preserving paths. `_RESTORE-README.txt` inside the archive
+Extract the most recent archive over the repo root, preserving paths. `_RESTORE-README.txt` inside it
 lists every file it holds with SHA256s, so you can confirm what you restored.
+
+Without the archive, create both files from the `.env.example` next to each and generate new secrets (see the README's Quickstart).

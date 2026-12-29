@@ -19,7 +19,7 @@ If a change needs verification a unit test can't give — a scheduled job, an Al
 
 ## Database migrations
 
-`npx prisma migrate dev --create-only` first, review the generated SQL, **then** apply. Prisma's diff engine doesn't understand the raw-SQL BRIN indexes on `metrics.recordedAt` and `audit_logs.createdAt` (added outside the Prisma DSL) and proposes dropping them on every single migration since — strip those lines before applying, every time. See `docs/architecture/adr/0006-brin-indexes-outside-prisma.md`.
+`npx prisma migrate dev --create-only` first, review the generated SQL, **then** apply it with `npx prisma migrate deploy`. (Prisma's output suggests `migrate dev`, but that generates and applies a second migration with the same drops.) Prisma's diff engine doesn't understand the raw-SQL BRIN indexes on `metrics.recordedAt` and `audit_logs.createdAt` (added outside the Prisma DSL) and proposes dropping them on every single migration since — strip those lines before applying, every time. See `docs/architecture/adr/0006-brin-indexes-outside-prisma.md`.
 
 If you ever hand-edit a migration file _after_ it's already been applied, Prisma's history checksum will drift and `migrate dev` will want to reset the database on the next run. Fix the checksum in `_prisma_migrations` directly (`sha256sum` the file, `UPDATE _prisma_migrations SET checksum = ...`) rather than resetting — a reset on a database seeded with six months of history is not something to do by accident.
 

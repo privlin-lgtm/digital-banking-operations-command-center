@@ -126,6 +126,36 @@ describe('Local secrets section', () => {
     expect(readme).toContain('docs/LOCAL_SECRETS.md');
     expect(read('docs/LOCAL_SECRETS.md')).toMatch(/^# Local secrets/m);
   });
+
+  it('names no drive or folder on a real machine (this repo is public)', () => {
+    expect(read('docs/LOCAL_SECRETS.md')).not.toMatch(/\b[A-Z]:\\/);
+  });
+});
+
+describe('Commands that delete data', () => {
+  it('db:reset checks the database is local, and lets Prisma ask before wiping it', () => {
+    const { scripts } = JSON.parse(read('apps/api/package.json')) as {
+      scripts: Record<string, string>;
+    };
+    expect(scripts['db:reset']).toBe('tsx prisma/check-local-database.ts && prisma migrate reset');
+  });
+});
+
+describe('Agent instructions', () => {
+  it('CLAUDE.md only imports AGENTS.md, so there is one set of rules', () => {
+    expect(read('CLAUDE.md').trim()).toBe('@AGENTS.md');
+  });
+
+  it('every `npm run <script>` in AGENTS.md exists', () => {
+    const agents = read('AGENTS.md');
+    const apiScripts = (
+      JSON.parse(read('apps/api/package.json')) as { scripts: Record<string, string> }
+    ).scripts;
+    const missing = [...agents.matchAll(/npm run ([\w:-]+)( -w @bankops\/api)?/g)]
+      .filter((m) => !(m[1]! in (m[2] ? apiScripts : pkg.scripts)))
+      .map((m) => m[0]);
+    expect(missing).toEqual([]);
+  });
 });
 
 describe('Docs describe the current webhook secret setup', () => {
