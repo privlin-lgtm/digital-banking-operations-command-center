@@ -216,12 +216,22 @@ describe('CD publishes only what CI passed', () => {
     on: Record<string, { workflows?: string[]; types?: string[] }>;
     jobs: Record<
       string,
-      { if?: string; steps: Array<{ uses?: string; run?: string; with?: Record<string, unknown> }> }
+      {
+        if?: string;
+        steps: Array<{
+          id?: string;
+          uses?: string;
+          run?: string;
+          env?: Record<string, string>;
+          with?: Record<string, unknown>;
+        }>;
+      }
     >;
   }
   const cd = yaml.load(read('.github/workflows/cd.yml')) as CdWorkflow;
   const job = cd.jobs['build-and-push']!;
   const step = (action: string) => job.steps.find((s) => s.uses?.startsWith(`${action}@`));
+  const tagStep = job.steps.find((s) => s.id === 'tags');
   const TESTED_SHA = '${{ github.event.workflow_run.head_sha }}';
 
   it('is triggered by CI finishing, never directly by a push', () => {
@@ -239,7 +249,22 @@ describe('CD publishes only what CI passed', () => {
 
   it('checks out and tags the commit CI tested, not whatever master points at now', () => {
     expect(step('actions/checkout')?.with?.ref).toBe(TESTED_SHA);
-    expect(step('docker/build-push-action')?.with?.tags).toContain(`/api:${TESTED_SHA}`);
+    expect(tagStep?.env?.TESTED_SHA).toBe(TESTED_SHA);
+    expect(step('docker/build-push-action')?.with?.tags).toBe('${{ steps.tags.outputs.list }}');
     expect(read('.github/workflows/cd.yml')).not.toContain('github.sha');
+  });
+
+  // Re-running CI on an old commit publishes that commit again.
+  it('moves `latest` only when the tested commit is still the newest on the branch', () => {
+    expect(tagStep?.run).toMatch(/if \[ "\$\(git ls-remote .+\)" = "\$TESTED_SHA" \]; then/);
+    expect(tagStep?.run?.match(/:latest/g)).toHaveLength(1);
+  });
+
+  // CD skips a cancelled CI run, so cancelling one would leave a commit with no image.
+  it('CI on a push is never cancelled by the next push', () => {
+    const ci = yaml.load(read('.github/workflows/ci.yml')) as { concurrency: { group: string } };
+    expect(ci.concurrency.group).toBe(
+      "ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}",
+    );
   });
 });
