@@ -1,4 +1,4 @@
-import type { Alert, PrismaClient } from '@prisma/client';
+import type { Alert, PrismaClient } from '../../generated/prisma/client.js';
 import type { AlertsRepository, FireOrUpdateAlertInput, ListAlertsFilter } from './alerts.types.js';
 
 export class PrismaAlertsRepository implements AlertsRepository {

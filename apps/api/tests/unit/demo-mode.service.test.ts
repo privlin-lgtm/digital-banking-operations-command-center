@@ -1,4 +1,4 @@
-import type { Alert } from '@prisma/client';
+import type { Alert } from '../../src/generated/prisma/client.js';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { NotFoundError } from '../../src/lib/errors.js';
 import { DemoModeService } from '../../src/modules/demo-mode/demo-mode.service.js';

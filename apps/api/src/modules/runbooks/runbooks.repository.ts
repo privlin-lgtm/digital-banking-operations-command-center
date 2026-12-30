@@ -4,7 +4,7 @@ import type {
   PrismaClient,
   Runbook,
   RunbookOutcome,
-} from '@prisma/client';
+} from '../../generated/prisma/client.js';
 import type {
   CreateRunbookInput,
   RunbooksRepository,

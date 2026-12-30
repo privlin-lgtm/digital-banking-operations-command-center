@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client';
+import type { PrismaClient } from '../../generated/prisma/client.js';
 
 /** Narrow port, same pattern as IncidentRcaGate/UserLookup: linking a runbook only needs to know the incident exists. */
 export interface IncidentLookup {

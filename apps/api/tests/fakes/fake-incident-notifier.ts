@@ -1,4 +1,4 @@
-import type { Incident } from '@prisma/client';
+import type { Incident } from '../../src/generated/prisma/client.js';
 import type { EscalationDecision } from '../../src/modules/incidents/escalation-engine.js';
 import type { IncidentNotifier } from '../../src/modules/incidents/incident-notifier.js';
 

@@ -1,4 +1,4 @@
-import type { PrismaClient, Severity, User } from '@prisma/client';
+import type { PrismaClient, Severity, User } from '../../src/generated/prisma/client.js';
 import { requiresRcaToClose, severityPolicy } from '../../src/modules/incidents/severity.js';
 import { ARCHETYPES, FLAGSHIP_EXTERNAL_REFS, SERVICES } from './config.js';
 import type { StoryBeat } from './narrative.js';

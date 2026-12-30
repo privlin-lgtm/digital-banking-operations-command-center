@@ -1,4 +1,4 @@
-import type { CorrectiveActionType } from '@prisma/client';
+import type { CorrectiveActionType } from '../../generated/prisma/client.js';
 import type { Logger } from 'pino';
 import type { AuditLogger } from '../audit/audit-logger.js';
 import { ConflictError, NotFoundError, ValidationError } from '../../lib/errors.js';

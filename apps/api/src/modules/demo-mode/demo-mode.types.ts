@@ -5,7 +5,7 @@ import type {
   DemoModeState,
   DemoScenario,
   RcaRootCauseCategory,
-} from '@prisma/client';
+} from '../../generated/prisma/client.js';
 
 export interface EnableDemoModeInput {
   scenario?: DemoScenario | undefined;

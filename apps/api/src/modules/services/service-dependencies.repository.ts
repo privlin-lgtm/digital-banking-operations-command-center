@@ -1,4 +1,8 @@
-import { Prisma, type PrismaClient, type ServiceDependency } from '@prisma/client';
+import {
+  Prisma,
+  type PrismaClient,
+  type ServiceDependency,
+} from '../../generated/prisma/client.js';
 import { ConflictError } from '../../lib/errors.js';
 import type {
   BlastRadiusNode,

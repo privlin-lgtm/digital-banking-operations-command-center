@@ -20,12 +20,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/). Backfilled from 
 
 ### Changed
 
+- Prisma ORM 7 (from 6.19), connecting through the node-postgres driver adapter. The client is generated into `apps/api/src/generated/` (git-ignored), so run `npm run db:generate` after `npm ci`. `db:reset` now runs the seed itself, because Prisma 7 no longer does.
 - `AGENTS.md` (imported by `CLAUDE.md`) gives coding agents the checks, the migration trap and the commands that delete data.
 - Test tooling on vitest 5 (with vite 8, `@vitejs/plugin-react` 6, jsdom 30), which clears the two critical tinypool advisories that were failing CI's `npm audit` gate.
 - Web styling on Tailwind CSS 4 (CSS-first `@theme` in `globals.css`, `@tailwindcss/postcss`; `tailwind.config.ts` and autoprefixer removed). Rendered pages are pixel-identical to the v3 build.
 
 ### Fixed
 
+- The scheduler's advisory lock could be taken on one pooled connection and released on another, which left it held and stopped the failure-simulator and Demo Mode ticks. Each tick now keeps one connection for its lock (ADR-0008).
 - The CD workflow published the API image on every push without waiting for CI, so a failing commit could replace `latest`. It now runs only after CI passes on a push, and builds and tags the commit CI tested; `latest` moves only if that commit is still the newest on its branch.
 - A Prometheus label collision (`service`/`job` colliding with the scrape config's own static labels) that silently hid every per-service metric behind one flat `bankops-api` line — found twice, on two different metrics, only by actually reading Grafana's rendered legend.
 - The Fleet Operations dashboard's `$service` "All" filter, which never matched the literal string it was compared against and silently returned no data for every filtered panel.

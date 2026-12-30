@@ -13,7 +13,9 @@ services:
       - ./apps/api/src:/app/apps/api/src
       - ./apps/api/prisma:/app/apps/api/prisma
       - ./packages/shared/src:/app/packages/shared/src
-    command: npm run dev -w @bankops/api
+    # The Prisma client is generated into src/, which the bind mount above
+    # replaces with the host's copy, so generate it again on start.
+    command: sh -c "npm run db:generate && npm run dev -w @bankops/api"
 
   web:
     build:

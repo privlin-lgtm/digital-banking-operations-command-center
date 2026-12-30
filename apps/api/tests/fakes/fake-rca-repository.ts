@@ -1,4 +1,9 @@
-import type { CorrectiveAction, CorrectiveActionType, RcaReport, RcaStatus } from '@prisma/client';
+import type {
+  CorrectiveAction,
+  CorrectiveActionType,
+  RcaReport,
+  RcaStatus,
+} from '../../src/generated/prisma/client.js';
 import type {
   CreateCorrectiveActionInput,
   CreateRcaReportInput,

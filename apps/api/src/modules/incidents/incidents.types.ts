@@ -5,7 +5,7 @@ import type {
   IncidentTimelineEvent,
   Severity,
   TimelineEventType,
-} from '@prisma/client';
+} from '../../generated/prisma/client.js';
 
 export interface CreateIncidentInput {
   title: string;

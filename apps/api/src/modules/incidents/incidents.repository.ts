@@ -1,4 +1,9 @@
-import type { Incident, IncidentStatus, PrismaClient, Severity } from '@prisma/client';
+import type {
+  Incident,
+  IncidentStatus,
+  PrismaClient,
+  Severity,
+} from '../../generated/prisma/client.js';
 import type { IncidentsRepository, ListIncidentsFilter } from './incidents.types.js';
 
 const ACTIVE_STATUSES: readonly IncidentStatus[] = ['OPEN', 'ACKNOWLEDGED', 'MITIGATED'];

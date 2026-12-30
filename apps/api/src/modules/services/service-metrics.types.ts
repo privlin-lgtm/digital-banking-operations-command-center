@@ -1,4 +1,4 @@
-import type { Metric } from '@prisma/client';
+import type { Metric } from '../../generated/prisma/client.js';
 
 export interface RecordMetricInput {
   serviceId: string;

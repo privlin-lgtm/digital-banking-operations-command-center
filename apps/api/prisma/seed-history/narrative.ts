@@ -1,4 +1,4 @@
-import type { Severity } from '@prisma/client';
+import type { Severity } from '../../src/generated/prisma/client.js';
 import { ARCHETYPES, HISTORY_DAYS, SERVICES, type ArchetypeKey } from './config.js';
 import { chance, pick, randInt, type Rng } from './rng.js';
 

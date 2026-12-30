@@ -1,5 +1,5 @@
 import type { UserRole } from '@bankops/shared';
-import type { DemoIntensity, DemoModeState, DemoScenario } from '@prisma/client';
+import type { DemoIntensity, DemoModeState, DemoScenario } from '../../generated/prisma/client.js';
 import type { Logger } from 'pino';
 import { NotFoundError } from '../../lib/errors.js';
 import type { AuditLogger } from '../audit/audit-logger.js';

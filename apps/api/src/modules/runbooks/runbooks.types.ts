@@ -1,4 +1,9 @@
-import type { IncidentRunbook, Runbook, RunbookCategory, RunbookOutcome } from '@prisma/client';
+import type {
+  IncidentRunbook,
+  Runbook,
+  RunbookCategory,
+  RunbookOutcome,
+} from '../../generated/prisma/client.js';
 
 export interface CreateRunbookInput {
   title: string;

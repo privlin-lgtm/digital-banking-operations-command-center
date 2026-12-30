@@ -1,4 +1,8 @@
-import type { IncidentComment, IncidentTimelineEvent, Prisma } from '@prisma/client';
+import type {
+  IncidentComment,
+  IncidentTimelineEvent,
+  Prisma,
+} from '../../src/generated/prisma/client.js';
 import type {
   CreateCommentInput,
   CreateTimelineEventInput,

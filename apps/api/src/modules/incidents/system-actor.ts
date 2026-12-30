@@ -1,5 +1,5 @@
 import type { UserRole } from '@bankops/shared';
-import type { PrismaClient } from '@prisma/client';
+import type { PrismaClient } from '../../generated/prisma/client.js';
 
 /**
  * Resolves the reserved service-account user (see prisma/seed.ts) used as

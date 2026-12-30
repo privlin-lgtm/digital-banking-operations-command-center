@@ -1,4 +1,4 @@
-import type { CorrectiveActionType } from '@prisma/client';
+import type { CorrectiveActionType } from '../../src/generated/prisma/client.js';
 import type { ArchetypeKey } from './config.js';
 
 export interface TextContext {

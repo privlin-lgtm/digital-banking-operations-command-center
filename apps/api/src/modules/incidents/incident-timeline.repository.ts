@@ -1,4 +1,4 @@
-import type { IncidentTimelineEvent, PrismaClient, Prisma } from '@prisma/client';
+import type { IncidentTimelineEvent, PrismaClient, Prisma } from '../../generated/prisma/client.js';
 import type { CreateTimelineEventInput, IncidentTimelineRepository } from './incidents.types.js';
 
 export class PrismaIncidentTimelineRepository implements IncidentTimelineRepository {

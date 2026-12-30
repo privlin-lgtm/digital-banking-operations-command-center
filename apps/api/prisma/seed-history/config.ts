@@ -4,7 +4,7 @@ import type {
   RcaRootCauseCategory,
   RunbookCategory,
   ServiceTier,
-} from '@prisma/client';
+} from '../../src/generated/prisma/client.js';
 
 /** How far back the fabricated history reaches, ending "now". */
 export const HISTORY_DAYS = 183;

@@ -1,5 +1,5 @@
 import type { UserRole } from '@bankops/shared';
-import type { Alert } from '@prisma/client';
+import type { Alert } from '../../generated/prisma/client.js';
 import type { Logger } from 'pino';
 import type { AuditLogger } from '../audit/audit-logger.js';
 import { ConflictError, NotFoundError, ValidationError } from '../../lib/errors.js';

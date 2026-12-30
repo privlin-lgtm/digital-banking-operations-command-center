@@ -1,4 +1,4 @@
-import type { SlaWindow } from '@prisma/client';
+import type { SlaWindow } from '../../generated/prisma/client.js';
 import type { Logger } from 'pino';
 import type { AuditLogger } from '../audit/audit-logger.js';
 import { NotFoundError } from '../../lib/errors.js';

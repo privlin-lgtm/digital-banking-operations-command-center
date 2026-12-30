@@ -1,4 +1,4 @@
-import type { Incident } from '@prisma/client';
+import type { Incident } from '../../generated/prisma/client.js';
 import type { ParamsDictionary, Request, Response } from 'express-serve-static-core';
 import { requireUser } from '../../lib/require-user.js';
 import { severityCodeToPrisma, severityPolicy } from './severity.js';

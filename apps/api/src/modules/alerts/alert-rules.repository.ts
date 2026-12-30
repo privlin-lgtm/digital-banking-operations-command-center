@@ -1,4 +1,4 @@
-import type { AlertRule, PrismaClient } from '@prisma/client';
+import type { AlertRule, PrismaClient } from '../../generated/prisma/client.js';
 import type {
   AlertRulesRepository,
   CreateAlertRuleInput,

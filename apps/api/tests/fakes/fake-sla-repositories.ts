@@ -1,4 +1,4 @@
-import type { SlaRecord, SlaWindow } from '@prisma/client';
+import type { SlaRecord, SlaWindow } from '../../src/generated/prisma/client.js';
 import type {
   SlaDataSource,
   SlaRecordsRepository,

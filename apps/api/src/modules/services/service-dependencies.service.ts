@@ -1,4 +1,4 @@
-import type { DependencyType } from '@prisma/client';
+import type { DependencyType } from '../../generated/prisma/client.js';
 import type { AuditLogger } from '../audit/audit-logger.js';
 import { NotFoundError, ValidationError } from '../../lib/errors.js';
 import type { ServiceDependenciesRepository } from './service-dependencies.types.js';

@@ -1,4 +1,4 @@
-import type { SlaRecord, SlaWindow } from '@prisma/client';
+import type { SlaRecord, SlaWindow } from '../../generated/prisma/client.js';
 
 export interface SlaWindowData {
   downtimeMinutes: number;

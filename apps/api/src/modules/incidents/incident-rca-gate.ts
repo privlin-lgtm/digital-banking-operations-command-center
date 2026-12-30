@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client';
+import type { PrismaClient } from '../../generated/prisma/client.js';
 
 /**
  * A thin, single-method seam onto RcaReport — deliberately not a full RCA

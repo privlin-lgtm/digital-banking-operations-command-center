@@ -1,4 +1,4 @@
-import type { Service, ServiceStatus } from '@prisma/client';
+import type { Service, ServiceStatus } from '../../src/generated/prisma/client.js';
 import type {
   CreateServiceInput,
   ListServicesFilter,

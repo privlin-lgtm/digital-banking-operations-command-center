@@ -1,4 +1,4 @@
-import type { ServiceDependency } from '@prisma/client';
+import type { ServiceDependency } from '../../src/generated/prisma/client.js';
 import type {
   BlastRadiusNode,
   CreateServiceDependencyInput,

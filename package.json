@@ -53,7 +53,6 @@
     "*.{ts,tsx,js,jsx,mjs,cjs,json,md,yml,yaml,css}": "prettier --write"
   },
   "allowScripts": {
-    "@prisma/client": true,
     "@prisma/engines": true,
     "prisma": true,
     "esbuild": true,
@@ -71,8 +70,10 @@
       "eslint": "$eslint"
     },
     "@prisma/config": {
-      "deepmerge-ts": "^8.0.2",
       "effect": "^3.22.6"
+    },
+    "prisma": {
+      "mysql2": "^3.24.7"
     }
   }
 }
