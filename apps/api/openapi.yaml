@@ -18,6 +18,9 @@ info:
     match the corresponding Prisma model in `apps/api/prisma/schema.prisma`,
     which is the source of truth for exact shapes.
 
+    Any route that takes a body can also answer 400 (body could not be read as JSON), 413
+    (over 1 MB) or 415 (unsupported encoding), each with an `ErrorResponse`.
+
     Served interactively at `GET /api/v1/docs` (Swagger UI) by the running API.
   license:
     name: UNLICENSED — internal use only
@@ -132,6 +135,10 @@ components:
       description: Zod schema validation failed on the request body/query/params.
       content:
         application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } }
+    MalformedBody:
+      description: The request body could not be read as JSON.
+      content:
+        application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } }
 
 paths:
   /live:
@@ -189,10 +196,12 @@ paths:
               properties: { email: { type: string }, password: { type: string } }
       responses:
         '200': { description: 'Authenticated' }
+        '400': { $ref: '#/components/responses/MalformedBody' }
         '401':
           {
             description: 'Invalid credentials (timing-safe — see docs/SECURITY_AND_READINESS_REVIEW.md)',
           }
+        '422': { $ref: '#/components/responses/ValidationError' }
         '429':
           {
             description: 'Rate limited — 10 attempts / 15 min, shared via Redis across replicas when configured',

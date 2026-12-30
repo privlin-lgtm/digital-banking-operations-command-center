@@ -12,6 +12,23 @@ function errorContext(req: Parameters<ErrorRequestHandler>[1]) {
   };
 }
 
+// What express.json() rejects before any route runs. Other statuses it can
+// raise are server faults and stay a 500.
+const BODY_ERRORS: Partial<Record<number, { code: string; message: string }>> = {
+  400: { code: 'MALFORMED_BODY', message: 'Request body could not be parsed' },
+  413: { code: 'BODY_TOO_LARGE', message: 'Request body is too large' },
+  415: { code: 'UNSUPPORTED_BODY', message: 'Request body encoding is not supported' },
+};
+
+function bodyError(err: unknown) {
+  // `expose` is how body-parser marks an error as the client's fault. Its
+  // `type` is no use for that: corrupt compressed bodies arrive without one.
+  if (!(err instanceof Error) || !('expose' in err) || !('status' in err)) return undefined;
+  if (err.expose !== true || typeof err.status !== 'number') return undefined;
+  const response = BODY_ERRORS[err.status];
+  return response && { ...response, status: err.status };
+}
+
 export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
   if (err instanceof ZodError) {
     logger.warn({ ...errorContext(req), issues: err.issues }, 'Request validation failed');
@@ -39,6 +56,16 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
         requestId: req.requestId,
       },
     });
+    return;
+  }
+
+  const unreadable = bodyError(err);
+  if (unreadable) {
+    // Neither the log nor the reply may use err itself: its message and `body`
+    // quote the request, which on /auth/login can include a password.
+    const { status, code, message } = unreadable;
+    logger.warn({ ...errorContext(req), code, statusCode: status }, message);
+    res.status(status).json({ error: { code, message, requestId: req.requestId } });
     return;
   }
 
