@@ -1,4 +1,4 @@
-import type { Prisma } from '@prisma/client';
+import type { Prisma } from '../../generated/prisma/client.js';
 import { Router } from 'express';
 import { UserRole } from '@bankops/shared';
 import { prisma } from '../../config/prisma.js';

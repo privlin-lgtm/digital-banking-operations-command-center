@@ -133,11 +133,13 @@ describe('Local secrets section', () => {
 });
 
 describe('Commands that delete data', () => {
-  it('db:reset checks the database is local, and lets Prisma ask before wiping it', () => {
+  it('db:reset checks the database is local, lets Prisma ask before wiping it, then seeds', () => {
     const { scripts } = JSON.parse(read('apps/api/package.json')) as {
       scripts: Record<string, string>;
     };
-    expect(scripts['db:reset']).toBe('tsx prisma/check-local-database.ts && prisma migrate reset');
+    expect(scripts['db:reset']).toBe(
+      'tsx prisma/check-local-database.ts && prisma migrate reset && prisma db seed',
+    );
   });
 });
 
@@ -193,7 +195,6 @@ describe('Clean install (6 Dec 2026 install-warnings cleanup)', () => {
 
   it('has an npm allowScripts policy for every dependency with an install script', () => {
     expect(rootPkg.allowScripts).toEqual({
-      '@prisma/client': true,
       '@prisma/engines': true,
       prisma: true,
       esbuild: true,

@@ -4,7 +4,7 @@ import type {
   RcaReport,
   RcaRootCauseCategory,
   RcaStatus,
-} from '@prisma/client';
+} from '../../generated/prisma/client.js';
 
 export interface CreateRcaReportInput {
   incidentId: string;

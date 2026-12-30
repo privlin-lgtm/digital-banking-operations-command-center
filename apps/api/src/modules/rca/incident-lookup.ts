@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client';
+import type { PrismaClient } from '../../generated/prisma/client.js';
 
 /** Narrow port, same pattern used across every module that only needs to confirm an incident exists (see runbooks/incident-lookup.ts, incidents/incident-rca-gate.ts). */
 export interface IncidentLookup {

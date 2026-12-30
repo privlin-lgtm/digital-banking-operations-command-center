@@ -1,5 +1,5 @@
 import type { UserRole } from '@bankops/shared';
-import type { Severity } from '@prisma/client';
+import type { Severity } from '../../generated/prisma/client.js';
 
 /**
  * The wire-facing severity taxonomy (P1 Critical .. P4 Low) versus the

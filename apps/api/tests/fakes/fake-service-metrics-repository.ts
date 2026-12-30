@@ -1,4 +1,4 @@
-import type { Metric } from '@prisma/client';
+import type { Metric } from '../../src/generated/prisma/client.js';
 import type {
   LatestMetricSnapshot,
   MetricsQuery,

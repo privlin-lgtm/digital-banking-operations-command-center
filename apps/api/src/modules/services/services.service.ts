@@ -1,4 +1,4 @@
-import type { ServiceStatus } from '@prisma/client';
+import type { ServiceStatus } from '../../generated/prisma/client.js';
 import type { Logger } from 'pino';
 import type { AuditLogger } from '../audit/audit-logger.js';
 import { ConflictError, NotFoundError } from '../../lib/errors.js';

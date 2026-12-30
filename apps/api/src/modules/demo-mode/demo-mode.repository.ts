@@ -1,4 +1,4 @@
-import type { DemoModeState, PrismaClient } from '@prisma/client';
+import type { DemoModeState, PrismaClient } from '../../generated/prisma/client.js';
 import type { DemoModeRepository, ReviewerLookup } from './demo-mode.types.js';
 
 const SINGLETON_ID = 'singleton';

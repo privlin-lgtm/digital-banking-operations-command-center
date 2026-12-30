@@ -1,4 +1,4 @@
-import type { Metric } from '@prisma/client';
+import type { Metric } from '../../generated/prisma/client.js';
 import type { ParamsDictionary, Request, Response } from 'express-serve-static-core';
 import { requireUser } from '../../lib/require-user.js';
 import type { AlertsService } from '../alerts/alerts.service.js';

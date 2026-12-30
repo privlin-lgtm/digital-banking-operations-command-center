@@ -1,4 +1,4 @@
-import type { DemoScenario, RcaRootCauseCategory } from '@prisma/client';
+import type { DemoScenario, RcaRootCauseCategory } from '../../generated/prisma/client.js';
 import type { RemediationActionType } from '../remediation/remediation.types.js';
 
 export const DEMO_SCENARIOS = [

@@ -1,4 +1,4 @@
-import type { SlaWindow } from '@prisma/client';
+import type { SlaWindow } from '../../src/generated/prisma/client.js';
 import { SlaCalculator, type SlaCalculationResult } from '../../src/modules/sla/sla-calculator.js';
 import { HISTORY_DAYS, SERVICES, type ServiceDef } from './config.js';
 import type { IncidentSummary } from './incidents-gen.js';

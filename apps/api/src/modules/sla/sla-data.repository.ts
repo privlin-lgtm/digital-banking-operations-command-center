@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client';
+import type { PrismaClient } from '../../generated/prisma/client.js';
 import type { SlaDataSource, SlaWindowData } from './sla.types.js';
 
 /** The metric name treated as this service's "response time" signal — matches what the seed data and the remediation/health modules already use for latency. */

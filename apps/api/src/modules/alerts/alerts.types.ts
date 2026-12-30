@@ -1,4 +1,10 @@
-import type { Alert, AlertComparator, AlertRule, AlertState, Severity } from '@prisma/client';
+import type {
+  Alert,
+  AlertComparator,
+  AlertRule,
+  AlertState,
+  Severity,
+} from '../../generated/prisma/client.js';
 
 export interface CreateAlertRuleInput {
   serviceId: string;

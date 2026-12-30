@@ -1,5 +1,5 @@
 import type { UserRole } from '@bankops/shared';
-import type { Alert, AlertRule, Severity } from '@prisma/client';
+import type { Alert, AlertRule, Severity } from '../../src/generated/prisma/client.js';
 import type {
   AlertRulesRepository,
   AlertsRepository,

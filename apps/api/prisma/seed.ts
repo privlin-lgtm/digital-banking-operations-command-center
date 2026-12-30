@@ -1,8 +1,14 @@
+import 'dotenv/config';
 import { randomBytes } from 'node:crypto';
-import { PrismaClient, UserRole } from '@prisma/client';
 import bcrypt from 'bcryptjs';
+import { createDatabaseClient } from '../src/config/database-client.js';
+import { UserRole } from '../src/generated/prisma/client.js';
 
-const prisma = new PrismaClient();
+const databaseUrl = process.env.DATABASE_URL;
+if (!databaseUrl) {
+  throw new Error('DATABASE_URL is not set. See apps/api/.env.example.');
+}
+const { prisma } = createDatabaseClient(databaseUrl);
 
 async function upsertUser(email: string, name: string, role: UserRole, password: string) {
   const passwordHash = await bcrypt.hash(password, 12);

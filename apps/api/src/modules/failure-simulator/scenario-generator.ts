@@ -1,4 +1,4 @@
-import type { FailureScenario } from '@prisma/client';
+import type { FailureScenario } from '../../generated/prisma/client.js';
 
 export interface ScenarioMetricSample {
   metricName: string;

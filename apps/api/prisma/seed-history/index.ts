@@ -1,6 +1,7 @@
 import 'dotenv/config';
-import { PrismaClient, type UserRole } from '@prisma/client';
 import bcrypt from 'bcryptjs';
+import { createDatabaseClient } from '../../src/config/database-client.js';
+import { type UserRole } from '../../src/generated/prisma/client.js';
 import { ALERT_RULE_DEFS, RUNBOOKS, SEED, SERVICE_COMPLIANCE, SERVICES } from './config.js';
 import { generateIncidents } from './incidents-gen.js';
 import { generateMetricSamples } from './metrics-gen.js';
@@ -11,9 +12,7 @@ import { generateSlaRecords } from './sla-gen.js';
 
 // This script deletes incidents, services and more before refilling them, so
 // the client is given exactly the URL that was checked.
-const prisma = new PrismaClient({
-  datasourceUrl: requireLocalDatabaseUrl(process.env.DATABASE_URL),
-});
+const { prisma } = createDatabaseClient(requireLocalDatabaseUrl(process.env.DATABASE_URL));
 
 async function upsertUser(email: string, name: string, role: UserRole, password: string) {
   const passwordHash = await bcrypt.hash(password, 12);

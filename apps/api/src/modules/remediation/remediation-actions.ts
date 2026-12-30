@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client';
+import type { PrismaClient } from '../../generated/prisma/client.js';
 import type { ServicesRepository } from '../services/services.types.js';
 import { ValidationError } from '../../lib/errors.js';
 import type { RemediationContext, RemediationExecutor } from './remediation.types.js';

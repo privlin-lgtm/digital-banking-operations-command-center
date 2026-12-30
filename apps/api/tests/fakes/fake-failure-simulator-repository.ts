@@ -1,5 +1,5 @@
 import type { UserRole } from '@bankops/shared';
-import type { FailureScenario, FailureSimulation } from '@prisma/client';
+import type { FailureScenario, FailureSimulation } from '../../src/generated/prisma/client.js';
 import type {
   CreateSimulationInput,
   FailureSimulationsRepository,

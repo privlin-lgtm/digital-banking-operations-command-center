@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client';
+import type { PrismaClient } from './generated/prisma/client.js';
 import type { Logger } from 'pino';
 import { prisma as defaultPrisma } from './config/prisma.js';
 import { logger as defaultLogger } from './config/logger.js';

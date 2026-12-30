@@ -1,4 +1,4 @@
-import type { DependencyType, Service, ServiceDependency } from '@prisma/client';
+import type { DependencyType, Service, ServiceDependency } from '../../generated/prisma/client.js';
 
 export interface CreateServiceDependencyInput {
   serviceId: string;

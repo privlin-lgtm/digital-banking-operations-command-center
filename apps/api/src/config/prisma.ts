@@ -1,14 +1,17 @@
-import { PrismaClient } from '@prisma/client';
+import { createDatabaseClient, type DatabaseClient } from './database-client.js';
 import { loadEnv } from './env.js';
 
-const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
+const globalForPrisma = globalThis as unknown as { database?: DatabaseClient };
 
-export const prisma =
-  globalForPrisma.prisma ??
-  new PrismaClient({
-    log: loadEnv().NODE_ENV === 'development' ? ['warn', 'error'] : ['error'],
-  });
+const database =
+  globalForPrisma.database ??
+  createDatabaseClient(
+    loadEnv().DATABASE_URL,
+    loadEnv().NODE_ENV === 'development' ? ['warn', 'error'] : ['error'],
+  );
+
+export const { prisma, pool } = database;
 
 if (loadEnv().NODE_ENV !== 'production') {
-  globalForPrisma.prisma = prisma;
+  globalForPrisma.database = database;
 }

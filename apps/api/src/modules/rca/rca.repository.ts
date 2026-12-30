@@ -4,7 +4,7 @@ import type {
   PrismaClient,
   RcaReport,
   RcaStatus,
-} from '@prisma/client';
+} from '../../generated/prisma/client.js';
 import type {
   CreateCorrectiveActionInput,
   CreateRcaReportInput,

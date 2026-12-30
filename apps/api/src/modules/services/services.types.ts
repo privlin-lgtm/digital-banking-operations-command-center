@@ -1,4 +1,4 @@
-import type { Service, ServiceStatus, ServiceTier } from '@prisma/client';
+import type { Service, ServiceStatus, ServiceTier } from '../../generated/prisma/client.js';
 
 export interface CreateServiceInput {
   name: string;

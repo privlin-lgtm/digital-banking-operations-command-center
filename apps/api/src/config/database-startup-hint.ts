@@ -1,26 +1,29 @@
 /**
- * Prisma sets `errorCode` when the client connects eagerly, but the first
- * `$queryRaw` on a lazily connecting client throws a
- * PrismaClientInitializationError without one (seen on Prisma 6.19.3), so
- * fall back to the stable leading sentence of each message.
+ * What went wrong while connecting, from an error thrown by a Prisma query.
+ *
+ * The driver adapter describes it in `meta.driverAdapterError.cause.kind`,
+ * for raw and model queries alike. The error `code` is no use here: a raw
+ * query (which is what startup runs) always reports the generic P2010.
+ * A connection timeout comes from node-postgres itself, as a plain Error.
+ * (Shapes checked against Prisma 7.10.1 and a live Postgres 16.)
  */
-const MESSAGE_CODES: ReadonlyArray<[RegExp, string]> = [
-  [/Authentication failed against database server/, 'P1000'],
-  [/Can't reach database server/, 'P1001'],
-  [/Database `[^`]*` does not exist/, 'P1003'],
-];
-
-function prismaConnectionErrorCode(error: unknown): string | undefined {
+function connectionFailureKind(error: unknown): string | undefined {
   if (!(error instanceof Error)) return undefined;
-  if ('errorCode' in error && typeof error.errorCode === 'string') return error.errorCode;
-  return MESSAGE_CODES.find(([pattern]) => pattern.test(error.message))?.[1];
+  if (
+    /connection timeout|timeout expired|timeout exceeded when trying to connect/.test(error.message)
+  ) {
+    return 'DatabaseNotReachable';
+  }
+  const { meta } = error as { meta?: { driverAdapterError?: { cause?: { kind?: unknown } } } };
+  const kind = meta?.driverAdapterError?.cause?.kind;
+  return typeof kind === 'string' ? kind : undefined;
 }
 
 /**
  * Turns the Prisma connection errors a developer actually hits on first
  * run into one actionable sentence, logged next to the raw error at
- * startup. The raw Prisma message ("Authentication failed against database
- * server ...") says what failed but not why, and the usual why on this
+ * startup. The raw message ("password authentication failed for user ...")
+ * says what failed but not why, and the usual why on this
  * project is a native Postgres holding 5432 while the Docker Compose one
  * listens on 5433 (see docker-compose.yml and the README quickstart).
  *
@@ -31,8 +34,8 @@ export function explainDatabaseStartupError(
   error: unknown,
   databaseUrl: string,
 ): string | undefined {
-  const code = prismaConnectionErrorCode(error);
-  if (!code) return undefined;
+  const kind = connectionFailureKind(error);
+  if (!kind) return undefined;
 
   let where = 'the host in DATABASE_URL';
   let database = 'named in DATABASE_URL';
@@ -47,19 +50,19 @@ export function explainDatabaseStartupError(
   const composeHint =
     'The Docker Compose Postgres listens on localhost:5433 and its password is POSTGRES_PASSWORD from the root .env.';
 
-  switch (code) {
-    case 'P1000':
+  switch (kind) {
+    case 'AuthenticationFailed':
       return (
         `Postgres at ${where} rejected the username or password in DATABASE_URL (apps/api/.env). ` +
         `${composeHint} If DATABASE_URL says 5432, a different Postgres (for example a native Windows service) may be answering there. ` +
         'See README > Quickstart.'
       );
-    case 'P1001':
+    case 'DatabaseNotReachable':
       return (
         `Nothing answered at ${where}. Start the database with \`docker compose up -d postgres\` and check DATABASE_URL in apps/api/.env. ` +
         `${composeHint} See README > Quickstart.`
       );
-    case 'P1003':
+    case 'DatabaseDoesNotExist':
       return `The database ${database} does not exist at ${where}. Run \`npm run db:migrate\` to create it.`;
     default:
       return undefined;

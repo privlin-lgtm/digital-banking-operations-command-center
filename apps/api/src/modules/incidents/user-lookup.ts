@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client';
+import type { PrismaClient } from '../../generated/prisma/client.js';
 
 /** Another narrow, single-purpose port — see IncidentRcaGate for why this isn't a full UsersRepository. */
 export interface UserLookup {

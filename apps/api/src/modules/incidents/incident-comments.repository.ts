@@ -1,4 +1,4 @@
-import type { IncidentComment, PrismaClient } from '@prisma/client';
+import type { IncidentComment, PrismaClient } from '../../generated/prisma/client.js';
 import type { CreateCommentInput, IncidentCommentsRepository } from './incidents.types.js';
 
 export class PrismaIncidentCommentsRepository implements IncidentCommentsRepository {

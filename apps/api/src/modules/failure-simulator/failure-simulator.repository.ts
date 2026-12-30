@@ -1,4 +1,4 @@
-import type { FailureSimulation, PrismaClient } from '@prisma/client';
+import type { FailureSimulation, PrismaClient } from '../../generated/prisma/client.js';
 import type {
   CreateSimulationInput,
   FailureSimulationsRepository,

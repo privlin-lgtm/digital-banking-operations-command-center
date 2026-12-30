@@ -1,4 +1,4 @@
-import type { AlertComparator, Severity } from '@prisma/client';
+import type { AlertComparator, Severity } from '../../generated/prisma/client.js';
 
 export interface AlertThresholds {
   comparator: AlertComparator;

@@ -1,4 +1,4 @@
-import type { PrismaClient, SlaRecord, SlaWindow } from '@prisma/client';
+import type { PrismaClient, SlaRecord, SlaWindow } from '../../generated/prisma/client.js';
 import type { SlaRecordsRepository, UpsertSlaRecordInput } from './sla.types.js';
 
 export class PrismaSlaRecordsRepository implements SlaRecordsRepository {

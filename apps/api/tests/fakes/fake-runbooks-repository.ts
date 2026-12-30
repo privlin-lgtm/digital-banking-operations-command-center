@@ -1,4 +1,9 @@
-import type { IncidentRunbook, Prisma, Runbook, RunbookOutcome } from '@prisma/client';
+import type {
+  IncidentRunbook,
+  Prisma,
+  Runbook,
+  RunbookOutcome,
+} from '../../src/generated/prisma/client.js';
 import type {
   CreateRunbookInput,
   RunbooksRepository,

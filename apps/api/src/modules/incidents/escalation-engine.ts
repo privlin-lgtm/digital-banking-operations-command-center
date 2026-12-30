@@ -1,5 +1,5 @@
 import type { UserRole } from '@bankops/shared';
-import type { IncidentStatus, Severity } from '@prisma/client';
+import type { IncidentStatus, Severity } from '../../generated/prisma/client.js';
 import { severityPolicy } from './severity.js';
 
 /** The minimal shape the engine needs — deliberately not the full Prisma `Incident`, so this file has zero framework/DB dependency. */

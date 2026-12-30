@@ -1,5 +1,9 @@
 import type { UserRole } from '@bankops/shared';
-import type { Alert, DemoModeState, RcaRootCauseCategory } from '@prisma/client';
+import type {
+  Alert,
+  DemoModeState,
+  RcaRootCauseCategory,
+} from '../../src/generated/prisma/client.js';
 import type {
   DemoModeRepository,
   IncidentLifecycle,

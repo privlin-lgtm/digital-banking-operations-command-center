@@ -1,4 +1,4 @@
-import type { Incident, IncidentStatus, Severity } from '@prisma/client';
+import type { Incident, IncidentStatus, Severity } from '../../src/generated/prisma/client.js';
 import type {
   IncidentsRepository,
   ListIncidentsFilter,
